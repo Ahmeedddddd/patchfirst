@@ -109,7 +109,7 @@ Part of the answer (made without AI, so `explained_by` is `rules`; the full answ
     "plan": 2,
     "later": 0
   },
-  "summary": "4 van de 5 packages hebben een bekend lek. Begin met langflow.",
+  "summary": "Bekende lekken in 4 van de 5 packages. Begin met langflow.",
   "actions": [
     {
       "package": "pyyaml",

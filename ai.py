@@ -44,7 +44,7 @@ TEXT = {
         "none": "Er is nog geen veilige versie. Bekijk of je deze package kan vervangen.",
         "remove": "Kijk na wat deze package op je systeem gedaan heeft en vervang je wachtwoorden en keys.",
         "clean": "Geen bekende lekken gevonden in de packages die we konden controleren.",
-        "found": "{n} van de {total} packages hebben een bekend lek. Begin met {first}.",
+        "found": "Bekende lekken in {n} van de {total} packages. Begin met {first}.",
     },
     "fr": {
         "malicious": "Ce package est malveillant. Supprimez-le tout de suite.",
@@ -58,7 +58,7 @@ TEXT = {
         "none": "Il n'y a pas encore de version sûre. Voyez si vous pouvez remplacer ce package.",
         "remove": "Vérifiez ce que ce package a fait sur votre système et changez vos mots de passe et clés.",
         "clean": "Aucune faille connue dans les packages que nous avons pu contrôler.",
-        "found": "{n} packages sur {total} ont une faille connue. Commencez par {first}.",
+        "found": "Failles connues dans {n} packages sur {total}. Commencez par {first}.",
     },
     "en": {
         "malicious": "This package is malicious. Remove it right away.",
@@ -72,7 +72,7 @@ TEXT = {
         "none": "There is no safe version yet. See if you can replace this package.",
         "remove": "Check what this package did on your system and replace your passwords and keys.",
         "clean": "No known vulnerabilities in the packages we could check.",
-        "found": "{n} of the {total} packages have a known vulnerability. Start with {first}.",
+        "found": "Known vulnerabilities in {n} of the {total} packages. Start with {first}.",
     },
 }
 
