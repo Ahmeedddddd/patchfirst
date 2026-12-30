@@ -1,0 +1,4 @@
+{
+  "manifest": "# Een ouder AI-project met Python\nlangflow==1.2.0\njinja2==2.10\nrequests==2.19.0\npyyaml==5.1\nfastapi==0.110.0\n",
+  "language": "nl"
+}

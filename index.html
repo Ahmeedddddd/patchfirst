@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PatchFirst</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b5d43%27/%3E%3Cpath d=%27M9 17l5 5 9-12%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
 <style>
   :root { --ink:#17201b; --muted:#56635b; --line:#d3dbd3; --bg:#eef2ec; --card:#fff; --accent:#0b5d43;
           --now:#b3261e; --this_week:#a34f00; --plan:#7a6300; --later:#4d6257; --mono:ui-monospace,Consolas,Menlo,monospace; }
@@ -32,7 +33,7 @@
   .counts { display:flex; flex-wrap:wrap; gap:6px 20px; margin:14px 0 18px; padding:0; list-style:none; }
   .counts b { font-size:1.25rem; font-variant-numeric:tabular-nums; }
   .warn { background:#fff4dc; border:1px solid #e6cf94; border-radius:6px; padding:10px 14px; margin:0 0 14px; }
-  ol { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+  ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
   .top { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; justify-content:space-between; }
   .pkg { font:650 1.08rem var(--mono); overflow-wrap:anywhere; }
   .versions { font-family:var(--mono); font-size:.92rem; }
