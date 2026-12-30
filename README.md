@@ -11,7 +11,7 @@ use right now, and gives you an ordered plan with the update command and an expl
 
 > The free server sleeps when nobody uses it. The first call can take about one minute.
 
-![The plan for an old Python project](docs/web-page.jpg)
+![Live result: the plan for an old Python project, explained by AI](docs/web-page.jpg)
 
 ## The problem
 
