@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatchFirst</title>
+<style>
+  :root { --ink:#17201b; --muted:#56635b; --line:#d3dbd3; --bg:#eef2ec; --card:#fff; --accent:#0b5d43;
+          --now:#b3261e; --this_week:#a34f00; --plan:#7a6300; --later:#4d6257; --mono:ui-monospace,Consolas,Menlo,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:28px 20px 56px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .name { font-weight:750; }
+  h1 { font-size:clamp(1.9rem,5vw,2.9rem); line-height:1.08; letter-spacing:-.025em; margin:36px 0 10px; text-wrap:balance; }
+  .lead { color:var(--muted); margin:0 0 24px; max-width:60ch; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  label { font-weight:600; }
+  textarea { display:block; width:100%; min-height:180px; margin-top:8px; padding:12px; resize:vertical; border:1px solid var(--line);
+             border-radius:6px; font:.92rem/1.55 var(--mono); color:inherit; background:#fbfcfa; }
+  textarea.drag { border-color:var(--accent); background:#e8f3ee; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  select, button { font:inherit; color:inherit; min-height:42px; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  :focus-visible { outline:3px solid #58a88c; outline-offset:2px; }
+  .primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:650; }
+  .primary:disabled { opacity:.6; cursor:wait; }
+  #message { margin:14px 0 0; } #message.error { color:var(--now); }
+  #result { margin-top:32px; }
+  h2 { font-size:1.35rem; letter-spacing:-.01em; margin:0 0 6px; }
+  .counts { display:flex; flex-wrap:wrap; gap:6px 20px; margin:14px 0 18px; padding:0; list-style:none; }
+  .counts b { font-size:1.25rem; font-variant-numeric:tabular-nums; }
+  .warn { background:#fff4dc; border:1px solid #e6cf94; border-radius:6px; padding:10px 14px; margin:0 0 14px; }
+  ol { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+  .top { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; justify-content:space-between; }
+  .pkg { font:650 1.08rem var(--mono); overflow-wrap:anywhere; }
+  .versions { font-family:var(--mono); font-size:.92rem; }
+  .level { font-weight:700; }
+  .now { color:var(--now); } .this_week { color:var(--this_week); } .plan { color:var(--plan); } .later { color:var(--later); }
+  .card p { margin:8px 0 0; max-width:70ch; }
+  .command { display:flex; gap:8px; align-items:center; margin-top:12px; }
+  .command code { flex:1; min-width:0; overflow-x:auto; white-space:nowrap; background:var(--ink); color:#dff5e9; border-radius:6px; padding:10px 12px; font:.88rem var(--mono); }
+  details { margin-top:12px; } summary { cursor:pointer; color:var(--accent); font-weight:600; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; margin-top:8px; font-size:.88rem; }
+  th, td { text-align:left; vertical-align:top; padding:7px 12px 7px 0; border-top:1px solid var(--line); }
+  td:first-child { white-space:nowrap; } td { font-variant-numeric:tabular-nums; }
+  a { color:var(--accent); }
+  .small, footer { color:var(--muted); font-size:.88rem; } footer { margin-top:36px; }
+</style>
+</head>
+<body>
+<main>
+  <header><span class="name">PatchFirst</span>
+    <select id="language" aria-label="Taal / Langue / Language"><option value="nl">Nederlands</option><option value="fr">Français</option><option value="en">English</option></select></header>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <section class="card">
+    <label for="manifest" data-t="label"></label>
+    <textarea id="manifest" spellcheck="false" placeholder="jinja2==2.10&#10;requests==2.19.0"></textarea>
+    <div class="row">
+      <button class="primary" id="scan" data-t="scan"></button>
+      <button id="pick" data-t="pick"></button><input type="file" id="file" accept=".txt,.json" hidden>
+      <button data-example="python" data-t="python"></button><button data-example="node" data-t="node"></button>
+    </div>
+    <p id="message" role="status"></p>
+  </section>
+  <section id="result" aria-live="polite"></section>
+  <footer><p data-t="privacy"></p><p><a href="/docs" data-t="docs"></a> · <a href="https://github.com/Ahmeedddddd/patchfirst">GitHub</a></p></footer>
+</main>
+<script>
+const T = {
+  nl: { title:"Welk lek moet je eerst dichten?", lead:"Plak de packages van je project. Je ziet welke lekken aanvallers nu al misbruiken, en welke update dus eerst moet.",
+    label:"requirements.txt, package.json of package-lock.json", scan:"Maak mijn plan", pick:"Kies een bestand", python:"Voorbeeld Python", node:"Voorbeeld Node.js",
+    privacy:"Je bestand wordt niet bewaard. Namen en versies gaan naar OSV. Is er een lek, dan gaan die gegevens ook naar Groq (VS) voor de uitleg. AI kan fouten maken.", docs:"Documentatie van de API",
+    busy:"Bezig met zoeken…", slow:"De gratis server wordt wakker. Dat kan een minuut duren.", empty:"Plak eerst een bestand.", big:"Het bestand is te groot (maximum 1 MB).",
+    limit:"Te veel scans. Wacht een minuut.", failed:"De API antwoordt niet. Probeer opnieuw.", now:"Nu", this_week:"Deze week", plan:"Inplannen", later:"Later",
+    checked:"{n} packages gecontroleerd", vulns:"{n} lekken bekijken", copy:"Kopieer", copied:"Gekopieerd", none:"geen veilige versie", remove:"verwijderen",
+    range:"Je bestand bevat een bereik. We controleerden de laagste versie.", indirect:"Deze package komt mee via een andere package. Update die, en maak je lockfile opnieuw.",
+    open:"Ook de nieuwe versie heeft nog: ", kev:"De CISA-lijst was niet bereikbaar. We weten dus niet welke lekken nu misbruikt worden.", part:"Er waren te veel lekken voor één scan. Dit plan is niet volledig.",
+    skipped:"Niet gecontroleerd, want we vonden geen versie: ", noai:"De uitleg komt van vaste regels, zonder AI.", h:["Lek","Wat","CVSS","Kans op misbruik","Misbruikt","Opgelost in"], yes:"Ja", no:"Nee", unknown:"Onbekend" },
+  fr: { title:"Quelle faille corriger d'abord ?", lead:"Collez les packages de votre projet. Vous voyez quelles failles sont déjà exploitées, et donc quelle mise à jour faire en premier.",
+    label:"requirements.txt, package.json ou package-lock.json", scan:"Créer mon plan", pick:"Choisir un fichier", python:"Exemple Python", node:"Exemple Node.js",
+    privacy:"Votre fichier n'est pas conservé. Les noms et versions vont à OSV. S'il y a une faille, ces données vont aussi à Groq (États-Unis) pour l'explication. L'IA peut se tromper.", docs:"Documentation de l'API",
+    busy:"Recherche en cours…", slow:"Le serveur gratuit se réveille. Cela peut prendre une minute.", empty:"Collez d'abord un fichier.", big:"Le fichier est trop grand (maximum 1 Mo).",
+    limit:"Trop de scans. Attendez une minute.", failed:"L'API ne répond pas. Réessayez.", now:"Maintenant", this_week:"Cette semaine", plan:"À planifier", later:"Plus tard",
+    checked:"{n} packages contrôlés", vulns:"Voir {n} failles", copy:"Copier", copied:"Copié", none:"pas de version sûre", remove:"à supprimer",
+    range:"Votre fichier contient une plage. Nous avons contrôlé la version la plus basse.", indirect:"Ce package vient d'un autre package. Mettez celui-là à jour et recréez votre lockfile.",
+    open:"La nouvelle version contient encore : ", kev:"La liste de CISA n'était pas disponible. Nous ne savons donc pas quelles failles sont exploitées.", part:"Il y avait trop de failles pour un seul scan. Ce plan n'est pas complet.",
+    skipped:"Pas contrôlé, car nous n'avons pas trouvé de version : ", noai:"L'explication vient de règles fixes, sans IA.", h:["Faille","Quoi","CVSS","Risque d'exploitation","Exploitée","Corrigée dans"], yes:"Oui", no:"Non", unknown:"Inconnu" },
+  en: { title:"Which vulnerability should you fix first?", lead:"Paste the packages of your project. You see which vulnerabilities attackers already use, and so which update comes first.",
+    label:"requirements.txt, package.json or package-lock.json", scan:"Make my plan", pick:"Choose a file", python:"Python example", node:"Node.js example",
+    privacy:"Your file is not stored. Names and versions go to OSV. If there is a vulnerability, that data also goes to Groq (US) for the explanation. AI can make mistakes.", docs:"API documentation",
+    busy:"Searching…", slow:"The free server is waking up. This can take a minute.", empty:"Paste a file first.", big:"The file is too large (maximum 1 MB).",
+    limit:"Too many scans. Wait one minute.", failed:"The API does not answer. Try again.", now:"Now", this_week:"This week", plan:"Plan it", later:"Later",
+    checked:"{n} packages checked", vulns:"View {n} vulnerabilities", copy:"Copy", copied:"Copied", none:"no safe version", remove:"remove",
+    range:"Your file has a range. We checked the lowest version.", indirect:"Another package brings this one in. Update that package and create your lockfile again.",
+    open:"The new version still has: ", kev:"The CISA list was not available, so we do not know which vulnerabilities are used in attacks.", part:"There were too many vulnerabilities for one scan. This plan is not complete.",
+    skipped:"Not checked, because we found no version: ", noai:"The explanation comes from fixed rules, without AI.", h:["Vulnerability","What","CVSS","Chance of attack","Exploited","Fixed in"], yes:"Yes", no:"No", unknown:"Unknown" }
+};
+const EXAMPLES = {
+  python: "# Een ouder AI-project\nlangflow==1.2.0\njinja2==2.10\nrequests==2.19.0\npyyaml==5.1\nfastapi==0.110.0",
+  node: JSON.stringify({ name:"webshop", dependencies:{ next:"14.1.0", axios:"1.6.0", lodash:"^4.17.15", express:"4.17.1" } }, null, 2)
+};
+const $ = id => document.getElementById(id);
+const t = () => T[$("language").value];
+// Alle tekst gaat via textContent: zo kan een bestand nooit code in de pagina zetten.
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const say = (text, error) => { $("message").textContent = text; $("message").className = error ? "error" : ""; };
+let last = null;
+
+function translate() {
+  document.documentElement.lang = $("language").value;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t()[e.dataset.t]);
+  if (last) show(last);
+}
+function card(a) {
+  const li = el("li", "card"), top = el("div", "top"), left = el("div");
+  left.append(el("span", "pkg", a.package), " ", el("span", "versions", a.current + " → " + (a.update_to || (a.vulnerabilities.some(v => v.malicious) ? t().remove : t().none))));
+  top.append(left, el("span", "level " + a.priority, t()[a.priority])); li.append(top, el("p", "", a.why), el("p", "", a.check));
+  if (!a.current_is_exact) li.append(el("p", "small", t().range));
+  if (!a.direct) li.append(el("p", "small", t().indirect));
+  if (a.still_open.length) li.append(el("p", "small", t().open + a.still_open.join(", ")));
+  if (a.command) {
+    const row = el("div", "command"), b = el("button", "", t().copy);
+    b.onclick = async () => { try { await navigator.clipboard.writeText(a.command); b.textContent = t().copied; setTimeout(() => b.textContent = t().copy, 1500); } catch {} };
+    row.append(el("code", "", a.command), b); li.append(row);
+  }
+  const d = el("details"), wrap = el("div", "scroll"), table = el("table"), head = el("tr");
+  t().h.forEach(h => head.append(el("th", "", h))); table.append(head);
+  for (const v of a.vulnerabilities) {
+    const tr = el("tr"), id = el("td"), link = el("a", "", v.id); link.href = v.url; link.target = "_blank"; link.rel = "noopener"; id.append(link);
+    tr.append(id, el("td", "", v.summary), el("td", "", v.cvss ?? "–"), el("td", "", v.epss == null ? "–" : (v.epss * 100).toFixed(1) + "%"),
+      el("td", v.exploited ? "level now" : "", v.exploited ? t().yes : last.sources.cisa_kev === "ok" ? t().no : t().unknown), el("td", "", v.fixed_in || "–"));
+    table.append(tr);
+  }
+  wrap.append(table); d.append(el("summary", "", t().vulns.replace("{n}", a.vulnerabilities.length)), wrap); li.append(d);
+  return li;
+}
+function show(r) {
+  const box = $("result"); box.replaceChildren(el("h2", "", r.summary), el("p", "small", t().checked.replace("{n}", r.packages_checked)));
+  if (r.actions.length) {
+    const c = el("ul", "counts");
+    for (const p of ["now", "this_week", "plan", "later"]) { const li = el("li"); li.append(el("b", p, r.counts[p]), " " + t()[p]); c.append(li); }
+    box.append(c);
+  }
+  if (r.sources.cisa_kev !== "ok") box.append(el("p", "warn", t().kev));
+  if (!r.complete) box.append(el("p", "warn", t().part));
+  if (r.skipped.length) box.append(el("p", "warn", t().skipped + r.skipped.map(s => s.package).join(", ")));
+  const list = el("ol"); r.actions.forEach(a => list.append(card(a))); box.append(list);
+  if (r.sources.ai === "unavailable") box.append(el("p", "small", t().noai));
+}
+async function scan() {
+  const manifest = $("manifest").value;
+  if (manifest.trim().length < 3) return say(t().empty, true);
+  $("scan").disabled = true; say(t().busy);
+  const slow = setTimeout(() => say(t().slow), 8000);
+  try {
+    const answer = await fetch("/scan", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ manifest, language:$("language").value }) });
+    const body = await answer.json().catch(() => ({}));
+    if (answer.ok) { last = body; show(body); say(""); }
+    else say(answer.status === 429 ? t().limit : answer.status === 413 ? t().big : typeof body.detail === "string" ? body.detail : t().failed, true);
+  } catch { say(t().failed, true); }
+  clearTimeout(slow); $("scan").disabled = false;
+}
+async function read(file) { if (!file) return; if (file.size > 1048576) return say(t().big, true); $("manifest").value = await file.text(); say(""); }
+$("scan").onclick = scan; $("language").onchange = translate; $("pick").onclick = () => $("file").click(); $("file").onchange = e => { read(e.target.files[0]); e.target.value = ""; };
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { $("manifest").value = EXAMPLES[b.dataset.example]; say(""); });
+const box = $("manifest");
+["dragover", "dragleave", "drop"].forEach(n => box.addEventListener(n, e => { e.preventDefault(); box.classList.toggle("drag", n === "dragover"); if (n === "drop") read(e.dataTransfer.files[0]); }));
+translate();
+</script>
+</body>
+</html>

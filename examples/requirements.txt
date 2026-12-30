@@ -1,0 +1,6 @@
+# Een ouder AI-project met Python
+langflow==1.2.0
+jinja2==2.10
+requests==2.19.0
+pyyaml==5.1
+fastapi==0.110.0
